@@ -17,28 +17,6 @@ keyFacts:
   - { value: '9.8 / 10', label: 'thesis grade' }
 links:
   - { label: 'Universidad Politécnica de Madrid', url: 'https://www.upm.es' }
-gallery:
-  - src: '../../assets/projects/wi-ufo/boards-wiring.jpg'
-    alt: 'The red TI LaunchXL-F28379D board wired to the green WI-UFO converter board.'
-    caption: 'Wiring between the C2000 LaunchPad and the converter board.'
-  - src: '../../assets/projects/wi-ufo/isns-a-sweep.png'
-    alt: 'Plot of theoretical and measured ADC counts against excitation current from -40 A to +40 A for Isns_A. Both lines overlap.'
-    caption: 'Isns_A bench sweep, −40 A to +40 A: theoretical vs measured ADC counts (axis labels in Spanish).'
-  - src: '../../assets/projects/wi-ufo/vdc-sweep.png'
-    alt: 'Plot of theoretical and measured ADC counts against input voltage from 0 to 100 V for Vdc. Both lines overlap.'
-    caption: 'Vdc bench sweep, 0 to 100 V: theoretical vs measured ADC counts.'
-  - src: '../../assets/projects/wi-ufo/nomogram-vdc.png'
-    alt: 'Design-space nomogram in the (Rs, Cs) plane with constant-bandwidth lines in blue and constant-settling-time curves in orange.'
-    caption: 'Design-space nomogram for the Vdc input network (MATLAB): constant bandwidth in blue, constant settling time in orange.'
-  - src: '../../assets/projects/wi-ufo/ltspice-isns-a.png'
-    alt: 'LTspice schematic of the Isns_A chain: sensor model, voltage divider with low-pass filter, and ADC sampler.'
-    caption: 'LTspice model of the Isns_A chain: sensor, divider and low-pass filter, ADC sample-and-hold.'
-  - src: '../../assets/projects/wi-ufo/ltspice-isns-a-waveform.png'
-    alt: 'LTspice simulation of the branch current and the sampled ADC input voltage over a few switching periods.'
-    caption: 'LTspice result for Isns_A: branch current and what the ADC samples.'
-  - src: '../../assets/projects/wi-ufo/wi-ufo-concept.png'
-    alt: 'WI-UFO concept: a lander power unit charging a drone at 2 kW and a rover at 10 kW over bidirectional inductive links.'
-    caption: 'The WI-UFO concept (figure from the WI-UFO project, CEI-UPM).'
 ---
 
 ## Overview
@@ -50,6 +28,10 @@ very different power needs: around 2 kW for a drone and 10 kW for a rover. The
 reference scenario is NASA's Mars 2020 mission (Perseverance and Ingenuity), where each
 vehicle carries its own power generation. WI-UFO studies a shared station instead.
 It is a university research project; it is not run by NASA or ESA.
+
+![WI-UFO concept: a lander power unit charging a drone at 2 kW and a rover at 10 kW over bidirectional inductive links.](../../assets/projects/wi-ufo/wi-ufo-concept.png)
+
+*The WI-UFO concept (figure from the WI-UFO project, CEI-UPM).*
 
 The converter is a resonant inverter with GaN transistors (EPC2216), LM5114 gate
 drivers, ISO7710 digital isolation and Schottky rectification. It is exposed to
@@ -90,12 +72,31 @@ The work had four stages:
 
 1. **Simulation.** The complete chain in LTspice (converter → sensor → conditioning → ADC),
    including a model of the ADC sample-and-hold. System-level simulation in PLECS.
+
+   ![LTspice schematic of the Isns_A chain: sensor model, voltage divider with low-pass filter, and ADC sampler.](../../assets/projects/wi-ufo/ltspice-isns-a.png)
+
+   *LTspice model of the Isns_A chain: sensor, divider and low-pass filter, ADC sample-and-hold.*
+
+   ![LTspice simulation of the branch current and the sampled ADC input voltage over a few switching periods.](../../assets/projects/wi-ufo/ltspice-isns-a-waveform.png)
+
+   *LTspice result for Isns_A: branch current and what the ADC samples.*
+
 2. **Sizing the ADC input network.** Scaling divider, RC anti-aliasing filter and
    charge-sharing capacitor. I drew design-space nomograms (Rs, Cs) in MATLAB with
    constant-bandwidth and constant-settling-time curves.
+
+   ![Design-space nomogram in the (Rs, Cs) plane with constant-bandwidth lines in blue and constant-settling-time curves in orange.](../../assets/projects/wi-ufo/nomogram-vdc.png)
+
+   *Design-space nomogram for the Vdc input network (MATLAB): constant bandwidth in blue,
+   constant settling time in orange.*
+
 3. **Acquisition firmware** in C on a TI TMS320F28379D (LaunchXL-F28379D, 200 MHz C2000),
    in Code Composer Studio.
 4. **Bench characterisation**, signal by signal, in the lab.
+
+   ![The red TI LaunchXL-F28379D board wired to the green WI-UFO converter board.](../../assets/projects/wi-ufo/boards-wiring.jpg)
+
+   *Wiring between the C2000 LaunchPad and the converter board.*
 
 ## Firmware
 
@@ -133,11 +134,20 @@ inputs cannot be mixed on the same ADC. The final split:
 | Idc | emulated shunt-amplifier output, 0–3 V | — |
 | Icres | amplitude (0–20 Vpp) × frequency (DC to 120 kHz) sweep | real frequency response of the chain |
 
+![Plot of theoretical and measured ADC counts against excitation current from -40 A to +40 A for Isns_A. Both lines overlap.](../../assets/projects/wi-ufo/isns-a-sweep.png)
+
+*Isns_A bench sweep, −40 A to +40 A: theoretical vs measured ADC counts (axis labels in Spanish).*
+
+![Plot of theoretical and measured ADC counts against input voltage from 0 to 100 V for Vdc. Both lines overlap.](../../assets/projects/wi-ufo/vdc-sweep.png)
+
+*Vdc bench sweep, 0 to 100 V: theoretical vs measured ADC counts.*
+
 - **Without calibration**, 4 of the 5 chains stay within 1 % of full scale (Icres: 5.2 %).
 - **With a two-parameter calibration** (gain and offset), all five chains are below 0.4 %.
 - **The ADC resolution was not the limit.** 1 % of full scale needs 6 to 8 bits, and the
   ADCs have 12 or 16. The input network was the limit: for the two AC chains, no
   charge-sharing capacitor satisfies both the bandwidth and the acquisition time.
+
 ![Residuals of the five chains as a percentage of full scale before calibration: four stay within ±1 %, Icres reaches about 5 %.](../../assets/projects/wi-ufo/residuals-uncalibrated.png)
 
 ![Residuals of the five chains after a gain and offset calibration: all within ±0.4 % of full scale.](../../assets/projects/wi-ufo/residuals-calibrated.png)
